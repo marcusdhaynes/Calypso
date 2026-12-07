@@ -7,6 +7,10 @@ const source=path.join(root,'apps','web'),out=path.join(root,'dist','web');
 fs.mkdirSync(out,{recursive:true});
 const allowed=['index.html','app.js','store.js','styles.css','icon.svg','manifest.webmanifest','sw.js','updates.js'];
 let bytes=0;for(const name of allowed){const data=fs.readFileSync(path.join(source,name));fs.writeFileSync(path.join(out,name),data);bytes+=data.length;}
+// Version the Pages copy without modifying files covered by the desktop manifest.
+const webDigest=hash(Buffer.concat(allowed.map(name=>fs.readFileSync(path.join(source,name)))));
+const worker=path.join(out,'sw.js');
+fs.writeFileSync(worker,fs.readFileSync(worker,'utf8').replace('SOMNIEL_SHELL_BUILD',webDigest));
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 console.log(`Calypso web built: ${allowed.length} files, ${(bytes/1024).toFixed(1)} KB total, zero runtime dependencies.`);
 
